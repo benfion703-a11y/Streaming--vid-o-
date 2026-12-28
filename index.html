@@ -1,1 +1,404 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080514">
+<title>STREAMING UNIVERSE</title>
+
+<style>
+:root{
+ --pink:#ff3cba;
+ --blue:#36d9ff;
+ --purple:#8754ff;
+ --gold:#e8c77b;
+ --bg:#080514;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ color:white;
+ background:var(--bg);
+ font-family:Arial,sans-serif;
+ overflow-x:hidden;
+}
+header{
+ padding:25px 18px 18px;
+ text-align:center;
+ background:linear-gradient(180deg,#211044,#090515);
+ border-bottom:1px solid #573c89;
+}
+.logo{
+ font-size:clamp(25px,7vw,42px);
+ font-weight:1000;
+ letter-spacing:3px;
+ text-shadow:0 0 12px var(--blue),0 0 25px var(--pink);
+}
+.subtitle{
+ color:var(--gold);
+ font-size:11px;
+ letter-spacing:5px;
+ margin-top:8px;
+}
+nav{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:9px;
+ padding:14px 8px;
+ background:#100a20;
+}
+nav button,.filter button{
+ color:white;
+ border:1px solid #7652a9;
+ background:#211638;
+ border-radius:20px;
+ padding:10px 15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+nav button.active,.filter button.active{
+ background:linear-gradient(90deg,#773bcb,#d42b9b);
+ border-color:white;
+}
+
+/* GRAND FOND CINÉMATOGRAPHIQUE */
+.hero{
+ min-height:540px;
+ padding:35px 20px;
+ display:flex;
+ align-items:flex-end;
+ justify-content:center;
+ text-align:center;
+ background:
+ linear-gradient(
+  180deg,
+  rgba(8,5,20,.05) 5%,
+  rgba(8,5,20,.10) 40%,
+  rgba(8,5,20,.88) 100%
+ ),
+ url("https://i.postimg.cc/x8sr4x54/F576D6E1-73E1-4F48-8324-D54F87E32732.png");
+ background-size:cover;
+ background-position:center 42%;
+ background-repeat:no-repeat;
+ border-bottom:3px solid #59318c;
+ box-shadow:inset 0 -30px 50px rgba(8,5,20,.65);
+}
+.hero-content{
+ max-width:600px;
+ padding-bottom:15px;
+}
+.hero h1{
+ font-size:clamp(30px,8vw,52px);
+ margin:0 0 12px;
+ text-shadow:0 0 15px var(--pink);
+}
+.hero p{
+ color:#fff;
+ line-height:1.6;
+ text-shadow:0 2px 8px #000;
+}
+.hero strong{color:var(--blue)}
+
+.search{
+ display:block;
+ width:min(92%,600px);
+ margin:20px auto;
+ padding:15px 18px;
+ color:white;
+ background:#171027;
+ border:1px solid var(--blue);
+ border-radius:30px;
+ font-size:16px;
+ outline:none;
+ box-shadow:0 0 15px #1688a044;
+}
+.filter{
+ display:flex;
+ justify-content:center;
+ gap:8px;
+ flex-wrap:wrap;
+ padding:0 12px 20px;
+}
+h2{
+ margin:25px 16px 15px;
+ color:var(--gold);
+ font-size:20px;
+ letter-spacing:2px;
+}
+.shelf{
+ margin:0 12px 30px;
+ padding:15px 10px 22px;
+ background:linear-gradient(#241638,#100a1b);
+ border:2px solid #553b70;
+ border-bottom:9px solid #81552e;
+ box-shadow:0 12px 20px #000;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px 12px;
+}
+@media(min-width:650px){
+ .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.movie{
+ min-width:0;
+ cursor:pointer;
+ transition:.2s;
+}
+.movie:active{transform:scale(.97)}
+.poster{
+ width:100%;
+ aspect-ratio:2/3;
+ object-fit:cover;
+ background:linear-gradient(145deg,#261c45,#090613);
+ border:2px solid #9b77bd;
+ border-radius:5px;
+ box-shadow:0 0 13px #a43bce66;
+}
+.poster-fallback{
+ width:100%;
+ aspect-ratio:2/3;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:12px;
+ background:linear-gradient(145deg,#25134a,#070714);
+ border:2px solid var(--pink);
+ color:white;
+ text-shadow:0 0 12px var(--blue);
+}
+.poster-fallback span{font-size:35px}
+.poster-fallback b{font-size:17px;margin-top:12px}
+.movie h3{font-size:14px;margin:9px 0 4px}
+.movie small{color:#bca9d8}
+.tag{
+ display:inline-block;
+ margin-top:6px;
+ padding:4px 7px;
+ border-radius:4px;
+ background:#40215b;
+ color:#e8d5ff;
+ font-size:10px;
+}
+#detail{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:10;
+ background:#080514f5;
+ overflow:auto;
+ padding:25px 18px;
+}
+.detailbox{
+ max-width:650px;
+ margin:30px auto;
+ padding:20px;
+ background:#1b102d;
+ border:1px solid var(--pink);
+ border-radius:14px;
+ box-shadow:0 0 30px #b12baf55;
+}
+.detailbox h2{text-align:center}
+.detailbox p{line-height:1.7;color:#ddd}
+.close{
+ float:right;
+ background:#a52b81;
+ border:0;
+ color:white;
+ padding:10px 15px;
+ border-radius:20px;
+ font-size:16px;
+}
+footer{
+ text-align:center;
+ padding:30px 15px;
+ color:#a997bd;
+ border-top:1px solid #4a3265;
+ font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">STREAMING UNIVERSE</div>
+ <div class="subtitle">RETRO FUTURE VIDEO CLUB · 1980'S</div>
+</header>
+
+<nav id="categories">
+ <button class="active" data-cat="Tous">TOUT</button>
+ <button data-cat="Films">FILMS</button>
+ <button data-cat="Séries">SÉRIES</button>
+ <button data-cat="Documentaires">DOCS</button>
+ <button data-cat="Concerts">CONCERTS</button>
+ <button data-cat="Goodies">GOODIES</button>
+</nav>
+
+<section class="hero">
+ <div class="hero-content">
+  <h1>WELCOME BACK<br>TO THE VIDEO CLUB</h1>
+  <p>
+   Les nuits néon. Les cassettes VHS.<br>
+   Les grandes aventures du cinéma.<br>
+   <strong>TON VIDÉOCLUB DU FUTUR COMMENCE ICI.</strong>
+  </p>
+ </div>
+</section>
+
+<input id="search" class="search"
+ placeholder="⌕ Rechercher un film, une série, un acteur...">
+
+<div class="filter">
+ <button class="active" data-platform="Tous">Toutes plateformes</button>
+ <button data-platform="Netflix">Netflix</button>
+ <button data-platform="Prime Video">Prime Video</button>
+ <button data-platform="Disney+">Disney+</button>
+ <button data-platform="Apple TV+">Apple TV+</button>
+ <button data-platform="Canal+">Canal+</button>
+</div>
+
+<h2 id="sectionTitle">★ LES CLASSIQUES DU VIDÉOCLUB</h2>
+<div class="shelf" id="catalog"></div>
+
+<div id="detail">
+ <div class="detailbox">
+  <button class="close" onclick="closeDetail()">FERMER ✕</button>
+  <div id="detailContent"></div>
+ </div>
+</div>
+
+<footer>
+ STREAMING UNIVERSE · RETRO FUTURE 80'S<br><br>
+ Images et informations provenant de sources externes.
+ Les disponibilités des plateformes ne sont pas vérifiées en direct.
+</footer>
+
+<script>
+const movies=[
+ {title:"Retour vers le futur",year:1985,cat:"Films",wiki:"Back to the Future",platform:"Prime Video",emoji:"🚗",desc:"Marty McFly voyage dans le temps à bord d'une voiture extraordinaire."},
+ {title:"Les Goonies",year:1985,cat:"Films",wiki:"The Goonies",platform:"Netflix",emoji:"☠️",desc:"Une bande d'amis part à la recherche d'un trésor légendaire."},
+ {title:"SOS Fantômes",year:1984,cat:"Films",wiki:"Ghostbusters",platform:"Prime Video",emoji:"👻",desc:"Une équipe de chasseurs de fantômes protège New York."},
+ {title:"E.T. l'extra-terrestre",year:1982,cat:"Films",wiki:"E.T. the Extra-Terrestrial",platform:"Netflix",emoji:"👽",desc:"Une amitié extraordinaire entre un enfant et un visiteur venu de l'espace."},
+ {title:"Indiana Jones",year:1981,cat:"Films",wiki:"Raiders of the Lost Ark",platform:"Disney+",emoji:"🗺️",desc:"Un archéologue aventurier part à la recherche d'un artefact mystérieux."},
+ {title:"Blade Runner",year:1982,cat:"Films",wiki:"Blade Runner",platform:"Apple TV+",emoji:"🌃",desc:"Un polar futuriste dans une mégalopole sombre et lumineuse."},
+ {title:"Gremlins",year:1984,cat:"Films",wiki:"Gremlins",platform:"Prime Video",emoji:"👹",desc:"Un cadeau inhabituel déclenche une aventure fantastique."},
+ {title:"Le Château dans le ciel",year:1986,cat:"Films",wiki:"Castle in the Sky",platform:"Netflix",emoji:"🏰",desc:"Une aventure animée à la recherche d'une cité perdue."},
+ {title:"Stranger Things",year:2016,cat:"Séries",wiki:"Stranger Things",platform:"Netflix",emoji:"🔦",desc:"Une petite ville américaine cache d'étranges secrets."},
+ {title:"The Mandalorian",year:2019,cat:"Séries",wiki:"The Mandalorian",platform:"Disney+",emoji:"🚀",desc:"Un chasseur de primes traverse la galaxie."},
+ {title:"Planète Terre",year:2006,cat:"Documentaires",wiki:"Planet Earth (2006 TV series)",platform:"Prime Video",emoji:"🌍",desc:"Un voyage spectaculaire à travers les paysages de notre planète."},
+ {title:"Apollo 11",year:2019,cat:"Documentaires",wiki:"Apollo 11 (2019 film)",platform:"Canal+",emoji:"🌕",desc:"Les archives d'une aventure spatiale historique."},
+ {title:"Stop Making Sense",year:1984,cat:"Concerts",wiki:"Stop Making Sense",platform:"Apple TV+",emoji:"🎸",desc:"Un concert mythique des Talking Heads."},
+ {title:"The Last Waltz",year:1978,cat:"Concerts",wiki:"The Last Waltz",platform:"Prime Video",emoji:"🎤",desc:"Un concert filmé devenu culte."},
+ {title:"Collection VHS rétro",year:1985,cat:"Goodies",wiki:"VHS",platform:"Tous",emoji:"📼",desc:"Les cassettes cultes de notre vidéoclub."},
+ {title:"Arcade années 80",year:1984,cat:"Goodies",wiki:"Arcade game",platform:"Tous",emoji:"🕹️",desc:"Une collection d'objets inspirés des salles d'arcade."}
+];
+
+let activeCat="Tous";
+let activePlatform="Tous";
+
+async function getPoster(wiki){
+ try{
+  const url="https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(wiki);
+  const response=await fetch(url);
+  if(!response.ok)return null;
+  const data=await response.json();
+  return data.thumbnail?.source||null;
+ }catch(e){return null}
+}
+
+function makeCard(m,index){
+ const card=document.createElement("article");
+ card.className="movie";
+ card.innerHTML=`
+  <div class="poster-fallback" id="poster-${index}">
+   <span>${m.emoji}</span>
+   <b>${m.title}</b>
+  </div>
+  <h3>${m.title}</h3>
+  <small>${m.year} · ${m.cat}</small><br>
+  <span class="tag">${m.platform}</span>`;
+ card.onclick=()=>openDetail(m);
+ return card;
+}
+
+function render(){
+ const term=document.getElementById("search").value.toLowerCase();
+ const list=movies.filter(m=>{
+  const cat=activeCat==="Tous"||m.cat===activeCat;
+  const platform=activePlatform==="Tous"||m.platform===activePlatform||m.platform==="Tous";
+  const search=(m.title+" "+m.year+" "+m.cat+" "+m.desc).toLowerCase().includes(term);
+  return cat&&platform&&search;
+ });
+
+ const catalog=document.getElementById("catalog");
+ catalog.innerHTML="";
+
+ list.forEach(m=>{
+  catalog.appendChild(makeCard(m,movies.indexOf(m)));
+ });
+
+ list.forEach(async m=>{
+  if(!m.wiki)return;
+  const index=movies.indexOf(m);
+  const src=await getPoster(m.wiki);
+  if(!src)return;
+  const holder=document.getElementById("poster-"+index);
+  if(holder){
+   const img=document.createElement("img");
+   img.className="poster";
+   img.src=src;
+   img.alt="Image de "+m.title;
+   img.loading="lazy";
+   img.onerror=()=>img.remove();
+   holder.replaceWith(img);
+  }
+ });
+
+ document.getElementById("sectionTitle").textContent=
+  list.length+" TITRES DANS LE VIDÉOCLUB";
+}
+
+function openDetail(m){
+ document.getElementById("detailContent").innerHTML=`
+  <h2>${m.title}</h2>
+  <p style="text-align:center;color:#e8c77b">${m.year} · ${m.cat}</p>
+  <p>${m.desc}</p>
+  <p><b>Rayon :</b> ${m.cat}</p>
+  <p><b>Plateforme indicative :</b> ${m.platform}</p>
+  <p><small>La disponibilité réelle dépend du pays et de l'abonnement. Elle n'est pas vérifiée en direct.</small></p>`;
+ document.getElementById("detail").style.display="block";
+}
+
+function closeDetail(){
+ document.getElementById("detail").style.display="none";
+}
+
+document.querySelectorAll("#categories button").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll("#categories button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  activeCat=b.dataset.cat;
+  render();
+ };
+});
+
+document.querySelectorAll(".filter button").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".filter button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  activePlatform=b.dataset.platform;
+  render();
+ };
+});
+
+document.getElementById("search").addEventListener("input",render);
+
+render();
+</script>
+</body>
+</html>
+
